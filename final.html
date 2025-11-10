@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Katathon 5.0</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Added libraries for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+        }
+        .page { display: none; }
+        .page.active { display: block; }
+        .auth-section { display: none; }
+        .auth-section.active { display: block; }
+
+        .countdown-box {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .nav-link.active {
+            color: #ffffff;
+            border-bottom: 2px solid #6366f1;
+        }
+        #notification-modal {
+            transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
+        }
+        .problem-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .problem-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        /* Timeline Animation Styles */
+        .timeline-item {
+            opacity: 0;
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        /* Default mobile animation is from bottom */
+        .timeline-item {
+            transform: translateY(30px);
+        }
+        .timeline-item.left {
+            transform: translateY(30px);
+        }
+        .timeline-item.right {
+            transform: translateY(30px);
+        }
+        /* Desktop animation from sides */
+        @media (min-width: 768px) {
+            .timeline-item.left {
+                transform: translateX(-50px);
+            }
+            .timeline-item.right {
+                transform: translateX(50px);
+            }
+        }
+        .timeline-item.is-visible {
+            opacity: 1;
+            transform: translateX(0) translateY(0);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <header class="bg-gray-900 text-white shadow-lg sticky top-0 z-50">
+        <nav class="container mx-auto px-4 md:px-6 py-3 flex justify-between items-center">
+            <!-- Adjusted logo size for mobile -->
+            <a href="#home" class="text-2xl font-bold flex items-center">
+                <img src="Kadathon.png" alt="Katathon Logo" class="h-12 md:h-14 mr-2"  onerror="this.onerror=null; this.src='https://placehold.co/100x56/eeeeee/cccccc?text=Logo';">
+            </a>
+            <div class="hidden md:flex space-x-8 items-center">
+                <div id="logged-out-nav" class="space-x-8">
+                    <a href="#home" class="nav-link text-gray-300 hover:text-white transition duration-300 pb-1">Home</a>
+                    <a href="#rules" class="nav-link text-gray-300 hover:text-white transition duration-300 pb-1">Rules</a>
+                    <a href="#problem-statements" class="nav-link text-gray-300 hover:text-white transition duration-300 pb-1">Problem Statements</a>
+                    <a href="#student-login" class="nav-link bg-indigo-500 hover:bg-indigo-600 px-4 py-2 rounded-full font-semibold transition">Student Login</a>
+                </div>
+                <div id="logged-in-nav" class="hidden space-x-8 items-center">
+                    <a href="#home" class="nav-link text-gray-300 hover:text-white transition duration-300 pb-1">Home</a>
+                    <a href="#dashboard" class="nav-link text-gray-300 hover:text-white transition duration-300 pb-1">Dashboard</a>
+                    <a href="#rules" class="nav-link text-gray-300 hover:text-white transition duration-300 pb-1">Rules</a>
+                    <a href="#problem-statements" class="nav-link text-gray-300 hover:text-white transition duration-300 pb-1">Problem Statements</a>
+                    <a href="#idea-submission" class="nav-link text-gray-300 hover:text-white transition duration-300 pb-1">Submit SOP</a>
+                    <button id="logout-button" class="bg-indigo-500 hover:bg-indigo-600 px-4 py-2 rounded-full font-semibold transition">Logout</button>
+                </div>
+            </div>
+            <button id="mobile-menu-button" class="md:hidden focus:outline-none">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+            </button>
+        </nav>
+        <div id="mobile-menu" class="hidden md:hidden px-4 pt-2 pb-4 space-y-2 bg-gray-800">
+            <!-- Mobile menu content dynamically updated by JS -->
+        </div>
+    </header>
+
+    <main class="container mx-auto p-4 md:p-8">
+        <section id="home" class="page active">
+            <!-- Responsive hero section -->
+            <div class="text-center bg-gradient-to-br from-gray-900 via-indigo-900 to-purple-900 rounded-lg p-8 md:p-16 lg:p-24 shadow-2xl">
+                <h2 class="text-4xl md:text-5xl lg:text-6xl font-extrabold text-white">Welcome to Katathon 5.0</h2>
+                <p class="text-indigo-200 text-lg mt-4 font-medium">Powered by TomTom</p>
+
+                <!-- Responsive countdown timer -->
+                <div id="countdown" class="mt-8 flex justify-center space-x-2 md:space-x-4 text-white">
+                    <div class="countdown-box p-3 md:p-4 rounded-lg w-20 md:w-24"><span id="days" class="text-3xl md:text-4xl font-bold">00</span><span class="block text-xs md:text-sm">Days</span></div>
+                    <div class="countdown-box p-3 md:p-4 rounded-lg w-20 md:w-24"><span id="hours" class="text-3xl md:text-4xl font-bold">00</span><span class="block text-xs md:text-sm">Hours</span></div>
+                    <div class="countdown-box p-3 md:p-4 rounded-lg w-20 md:w-24"><span id="minutes" class="text-3xl md:text-4xl font-bold">00</span><span class="block text-xs md:text-sm">Minutes</span></div>
+                    <div class="countdown-box p-3 md:p-4 rounded-lg w-20 md:w-24"><span id="seconds" class="text-3xl md:text-4xl font-bold">00</span><span class="block text-xs md:text-sm">Seconds</span></div>
+                </div>
+                
+                <!-- Responsive Total Registrations Display -->
+                <div class="mt-10 text-center">
+                    <div class="inline-block bg-white/20 backdrop-blur-sm py-3 px-5 md:py-4 md:px-6 rounded-xl">
+                        <p class="text-base md:text-lg font-medium text-indigo-200">Total Innovators Registered</p>
+                        <p id="home-registration-count" class="text-4xl md:text-5xl font-extrabold text-white mt-1">0</p>
+                    </div>
+                </div>
+
+                <p class="text-yellow-300 text-base md:text-lg mt-10 font-semibold">Registrations are now closed. Thank you for your interest!</p>
+                <a id="home-cta-button" href="#problem-statements" class="nav-link inline-block mt-4 bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-bold py-3 px-8 md:py-4 md:px-10 rounded-full text-base md:text-lg hover:from-indigo-600 hover:to-purple-700 transition duration-300 transform hover:scale-105 shadow-lg">View Problem Statements</a>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-8 mt-12">
+                <div class="bg-white p-6 md:p-8 rounded-xl shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                    <div class="flex items-center mb-4">
+                        <img src="katalyst.png" alt="Katalyst Logo" class="h-20 md:h-24 mr-4" onerror="this.onerror=null; this.src='https://placehold.co/100x96/eeeeee/cccccc?text=Katalyst';">
+                    </div>
+                    <p class="text-gray-600">Katalyst India is an award-winning NGO that stands for the economic empowerment of women. Our initiative definitively prepares young women for leadership roles, thereby creating a wider talent pool for India Inc and helping bridge the gender divide. Beneficiaries of our initiatives—our ‘Katalysts’—are capable, valuable talent, eager to shape their own future as well&nbsp;as&nbsp;the&nbsp;world’s.</p>
+                </div>
+                <div class="bg-white p-6 md:p-8 rounded-xl shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                    <div class="flex items-center mb-4">
+                        <img src="tomtom.png" alt="TomTom Logo" class="h-20 md:h-24 mr-4 object-contain" onerror="this.onerror=null; this.src='https://placehold.co/100x96/eeeeee/cccccc?text=TomTom';">
+                    </div>
+                    <p class="text-gray-600">TomTom is the leading independent location technology specialist, shaping mobility with highly accurate maps and navigation software. By empowering Katathon 5.0, TomTom aims to inspire the next generation of engineers to build innovative solutions for real-world challenges.</p>
+                </div>
+            </div>
+
+            <!-- === MOBILE-FRIENDLY TIMELINE === -->
+            <div id="timeline" class="mt-12 bg-white p-6 md:p-8 rounded-xl shadow-md">
+                <h3 class="text-3xl font-bold text-gray-800 text-center mb-8">Event Timeline</h3>
+                <div class="relative">
+                    <!-- Vertical line: positioned left on mobile, center on desktop -->
+                    <div class="absolute h-full w-0.5 bg-indigo-200 left-5 md:left-1/2 md:-translate-x-1/2"></div>
+                    <div class="space-y-12">
+                        <!-- Timeline Item -->
+                        <div class="relative timeline-item left">
+                            <div class="md:flex items-center md:justify-normal">
+                                <div class="w-full md:w-1/2 md:pr-8 md:text-right">
+                                    <p class="text-lg font-semibold text-indigo-600">27th October 2025</p>
+                                    <p class="text-gray-600">Participant registration Opens</p>
+                                </div>
+                                <div class="absolute top-1 -left-1.5 md:left-1/2 md:-translate-x-1/2 w-8 h-8 md:w-10 md:h-10 bg-indigo-500 rounded-full z-10"></div>
+                            </div>
+                        </div>
+                        <!-- Timeline Item -->
+                        <div class="relative timeline-item right">
+                            <div class="md:flex items-center md:flex-row-reverse">
+                                <div class="w-full md:w-1/2 md:pl-8 text-left">
+                                    <p class="text-lg font-semibold text-indigo-600">3rd November 2025</p>
+                                    <p class="text-gray-600">Team registration and participation registration ends</p>
+                                </div>
+                                <div class="absolute top-1 -left-1.5 md:left-1/2 md:-translate-x-1/2 w-8 h-8 md:w-10 md:h-10 bg-indigo-500 rounded-full z-10"></div>
+                            </div>
+                        </div>
+                        <!-- Timeline Item (Deadline) -->
+                        <div class="relative timeline-item left">
+                             <div class="md:flex items-center">
+                                <div class="w-full md:w-1/2 md:pr-8 md:text-right">
+                                    <p class="text-lg font-semibold text-red-600">10th November 2025 10 PM</p>
+                                    <p class="text-gray-600 font-bold">SOP Submission closure Date</p>
+                                </div>
+                                <div class="absolute top-1 -left-1.5 md:left-1/2 md:-translate-x-1/2 w-8 h-8 md:w-10 md:h-10 bg-red-500 rounded-full z-10"></div>
+                            </div>
+                        </div>
+                        <!-- Timeline Item -->
+                        <div class="relative timeline-item right">
+                            <div class="md:flex items-center md:flex-row-reverse">
+                                <div class="w-full md:w-1/2 md:pl-8 text-left">
+                                    <p class="text-lg font-semibold text-indigo-600">19th November 2025</p>
+                                    <p class="text-gray-600">Shortlisted Ideas Announcement</p>
+                                </div>
+                                <div class="absolute top-1 -left-1.5 md:left-1/2 md:-translate-x-1/2 w-8 h-8 md:w-10 md:h-10 bg-indigo-500 rounded-full z-10"></div>
+                            </div>
+                        </div>
+                        <!-- Timeline Item (Final Day) -->
+                        <div class="relative timeline-item left">
+                             <div class="md:flex items-center">
+                                <div class="w-full md:w-1/2 md:pr-8 md:text-right">
+                                    <p class="text-lg font-semibold text-purple-600">29th & 30th November 2025</p>
+                                    <p class="text-gray-600 font-bold">Final Dev Day</p>
+                                </div>
+                                <div class="absolute top-1 -left-1.5 md:left-1/2 md:-translate-x-1/2 w-8 h-8 md:w-10 md:h-10 bg-purple-500 rounded-full z-10"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+                <div id="resources" class="mt-12 bg-white p-6 md:p-8 rounded-xl shadow-md">
+                    <h3 class="text-2xl md:text-3xl font-bold text-gray-800 text-center mb-8">Helpful Resources</h3>
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 text-center">
+                        <a href="https://developer.tomtom.com" target="_blank" class="block p-6 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition">
+                            <h4 class="font-bold text-indigo-700 text-lg">TomTom Developer Portal</h4>
+                            <p class="text-sm text-gray-600 mt-2">Build mapping, navigation, and in‑vehicle experiences with minimal development effort.</p>
+                        </a>
+                        <a href="https://www.youtube.com/@TomTomDevelopers" target="_blank" class="block p-6 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition">
+                            <h4 class="font-bold text-indigo-700 text-lg">TomTom Developer YouTube Channel</h4>
+                            <p class="text-sm text-gray-600 mt-2">Watch examples, demos, and tutorials to learn how to use TomTom APIs effectively.</p>
+                        </a>
+                        <a href="https://www.youtube.com/playlist?list=PLMQuITfjE-_fRq0XPPAcb8ZnVsepXldK9" target="_blank" class="block p-6 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition">
+                            <h4 class="font-bold text-indigo-700 text-lg">TomTom Tutorials Playlist</h4>
+                            <p class="text-sm text-gray-600 mt-2">Step-by-step tutorials for integrating TomTom Maps, Routes, and Search APIs.</p>
+                        </a>
+                        <a href="https://developer.tomtom.com/maps-sdk-web/functional-examples" target="_blank" class="block p-6 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition">
+                            <h4 class="font-bold text-indigo-700 text-lg">Functional Examples</h4>
+                            <p class="text-sm text-gray-600 mt-2">Explore working examples to quickly implement TomTom features in your project.</p>
+                        </a>
+                            <a href="https://www.youtube.com/watch?v=njJdDjdwSIE" target="_blank" class="block p-6 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition">
+                                <h4 class="font-bold text-indigo-700 text-lg">Add a Map to Your Website</h4>
+                                <p class="text-sm text-gray-600 mt-2">Watch a tutorial on basic map integration.</p>
+                            </a>
+                            <a href="https://www.youtube.com/watch?v=FibHMICuyM4" target="_blank" class="block p-6 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition">
+                                <h4 class="font-bold text-indigo-700 text-lg">Add Custom Markers and Popups</h4>
+                                <p class="text-sm text-gray-600 mt-2">Learn how to add custom markers and popups to your map.</p>
+                            </a>
+                            <a href="https://www.youtube.com/watch?v=6oEPjwVYEYg&list=PLMQuITfjE-_fRq0XPPAcb8ZnVsepXldK9&index=23" target="_blank" class="block p-6 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition">
+                                <h4 class="font-bold text-indigo-700 text-lg">Integrate OpenWeather API with TomTom Maps</h4>
+                                <p class="text-sm text-gray-600 mt-2">Learn how to combine OpenWeather API with TomTom Maps.</p>
+                            </a>
+                            <a href="https://www.youtube.com/watch?v=znipOKnJGDU&list=PLMQuITfjE-_fRq0XPPAcb8ZnVsepXldK9&index=24" target="_blank" class="block p-6 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition">
+                                <h4 class="font-bold text-indigo-700 text-lg">Delivery App Using TomTom</h4>
+                                <p class="text-sm text-gray-600 mt-2">Watch an example of building a delivery app using TomTom APIs.</p>
+                            </a>
+                    </div>
+                </div>
+        </section>
+
+        <section id="registration" class="page">
+            <div class="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl p-4 md:p-8">
+                <div class="max-w-4xl mx-auto bg-white/95 backdrop-blur-sm p-8 rounded-xl shadow-lg text-center">
+                    <h2 class="text-2xl md:text-3xl font-bold text-gray-800 mb-4">Registrations Are Closed</h2>
+                    <p class="text-gray-600 text-lg mb-6">Thank you for your overwhelming interest in Katathon 5.0!</p>
+                    <p class="text-gray-500">Individual registrations have now concluded. We look forward to seeing the innovative ideas from our registered participants.</p>
+                    <div class="mt-8">
+                        <a href="#student-login" class="nav-link inline-block bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-full transition duration-300">
+                            Already Registered? Login Here
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="student-login" class="page">
+            <div class="max-w-md mx-auto bg-white p-6 md:p-8 rounded-2xl shadow-lg mt-10">
+                    <h2 class="text-2xl md:text-3xl font-bold text-center text-gray-800 mb-8">Student Login</h2>
+                   <form id="student-login-form">
+                        <div>
+                            <label for="studentLoginEmail" class="block text-sm font-medium text-gray-700">Email Address</label>
+                            <input type="email" id="studentLoginEmail" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm" required>
+                        </div>
+                        <div class="mt-6">
+                            <label for="studentLoginPassword" class="block text-sm font-medium text-gray-700">Password</label>
+                            <input type="password" id="studentLoginPassword" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm" required>
+                        </div>
+                          <div class="mt-8 text-center">
+                              <button type="submit" class="w-full inline-flex justify-center py-3 px-6 border border-transparent shadow-sm text-base font-medium rounded-full text-white bg-indigo-600 hover:bg-indigo-700">Sign In</button>
+                          </div>
+                   </form>
+            </div>
+        </section>
+        
+        <section id="dashboard" class="page">
+            <h2 class="text-3xl md:text-4xl font-bold text-center mb-4">Your Dashboard</h2>
+            <p id="welcome-message" class="text-center text-gray-600 mb-10">Welcome!</p>
+
+            <div id="student-dashboard-view" class="max-w-2xl mx-auto bg-white p-6 md:p-8 rounded-2xl shadow-lg">
+                   <h3 class="text-xl md:text-2xl font-bold mb-6 border-b pb-4 text-gray-800">Your Registered Details</h3>
+                   <div id="student-details-content" class="space-y-4">
+                        <p>Loading your details...</p>
+                   </div>
+                   <div class="text-center mt-8">
+                       <a href="#idea-submission" class="nav-link inline-block bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-bold py-3 px-8 rounded-full text-base md:text-lg hover:from-indigo-600 hover:to-purple-700 transition duration-300 transform hover:scale-105 shadow-lg">Go to SOP Submission</a>
+                   </div>
+            </div>
+
+            <!-- Admin View -->
+            <div id="admin-dashboard-view" class="hidden max-w-7xl mx-auto mt-8">
+                   <div class="bg-white p-6 md:p-8 rounded-2xl shadow-lg">
+                       <div class="md:flex justify-between items-center mb-6 border-b pb-4">
+                           <h3 class="text-xl md:text-2xl font-bold text-gray-800 mb-4 md:mb-0">Admin Panel</h3>
+                           <div class="bg-indigo-50 p-4 rounded-lg text-center">
+                               <p class="text-md font-medium text-gray-600">Total Student Registrations</p>
+                               <p id="registration-count" class="text-3xl md:text-4xl font-bold text-indigo-600 mt-1">0</p>
+                           </div>
+                       </div>
+                       
+                       <div class="mb-6">
+                           <label for="admin-search-bar" class="block text-sm font-medium text-gray-700">Search Students</label>
+                           <input type="text" id="admin-search-bar" class="mt-1 block w-full md:w-1/2 border-gray-300 rounded-md shadow-sm" placeholder="Search by name, email, or Katalyst UID...">
+                       </div>
+
+                       <div>
+                           <h3 class="text-lg md:text-xl font-bold mb-4 text-gray-800">Registered Students List</h3>
+                           <!-- === HORIZONTALLY SCROLLABLE TABLE WRAPPER === -->
+                           <div class="overflow-x-auto bg-white rounded-lg shadow">
+                               <table class="min-w-full">
+                                   <thead class="bg-gray-50">
+                                       <tr>
+                                           <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Full Name</th>
+                                           <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Katalyst UID</th>
+                                           <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                                           <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contact</th>
+                                           <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">College</th>
+                                           <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Stream</th>
+                                           <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Centre</th>
+                                           <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Batch</th>
+                                           <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">CGPA</th>
+                                           <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                       </tr>
+                                   </thead>
+                                   <tbody id="student-list-table" class="bg-white divide-y divide-gray-200">
+                                       <!-- Student data will be injected here -->
+                                   </tbody>
+                               </table>
+                           </div>
+                       </div>
+                   </div>
+            </div>
+        </section>
+        
+        <section id="rules" class="page">
+            <div class="max-w-4xl mx-auto bg-white p-6 md:p-8 rounded-2xl shadow-lg">
+                <h2 class="text-2xl md:text-3xl font-bold text-center text-gray-800 mb-8">Rules & Guidelines</h2>
+                <div class="space-y-8 text-gray-700">
+                    
+                    <div>
+                        <h3 class="text-xl md:text-2xl font-semibold text-gray-800 mb-3 border-b pb-2">Team Guidelines</h3>
+                        <ul class="list-disc list-inside space-y-2">
+                            <li>Students must participate in teams.</li>
+                            <li>Each team must have a unique name and nominate a team leader as the primary contact.</li>
+                            <li>A team can have minimum of 4 and maximum 5 members.</li>
+                            <li>Each team must select a problem statement based on the given theme and problem code. Example: If Theme 1 has Problem Statement 2, the code will be 102.</li>
+                            <li>Team formation will be an offline process, students need to give team information in final submission form.</li>
+                            <li>To Avail Bonus Points During the Final Evaluation: Teams will be eligible for a multiplier bonus based on the following criteria:
+                                <ul class="list-['–'] list-inside pl-6 mt-1 space-y-1">
+                                    <li>Cross Centre – Team members are from different Katalyst Centres.</li>
+                                    <li>Cross Batch – Team members belong to different academic batches (e.g., 2026 and 2027).</li>
+                                    <li>Cross Stream – Team members are from different academic streams (e.g., CSE, ISE, EEE, Civil, Mechanical, etc.).</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h3 class="text-xl md:text-2xl font-semibold text-gray-800 mb-3 border-b pb-2">SOP Evaluation Criteria</h3>
+                        <p class="mb-4">All submissions will be evaluated by multiple judges. The final score will be the average of all judges' evaluations.</p>
+                        <!-- === HORIZONTALLY SCROLLABLE TABLE WRAPPER === -->
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full bg-white rounded-lg shadow-sm">
+                                <thead class="bg-gray-100">
+                                    <tr class="text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                                        <th class="py-3 px-4 rounded-tl-lg">Criterion</th>
+                                        <th class="py-3 px-4">Weightage</th>
+                                        <th class="py-3 px-4 rounded-tr-lg">Description</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-200">
+                                    <tr>
+                                        <td class="py-3 px-4 font-medium text-gray-800">Creativity & Novelty</td>
+                                        <td class="py-3 px-4">25% (25 points)</td>
+                                        <td class="py-3 px-4">How original, creative, and forward-thinking is the idea? Does it bring a new concept, approach, or use of technology?</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-3 px-4 font-medium text-gray-800">Technical Design & Implementation</td>
+                                        <td class="py-3 px-4">50% (40 points)</td>
+                                        <td class="py-3 px-4">How well the solution is proposed, architecture, scalable, efficiency.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-3 px-4 font-medium text-gray-800 rounded-bl-lg">Impact (Social/Environmental/User Value)</td>
+                                        <td class="py-3 px-4">25% (20 points)</td>
+                                        <td class="py-3 px-4 rounded-br-lg">Does the solution solve a real problem or create meaningful positive impact for people, communities, or the environment?</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="mt-8">
+                            <h4 class="text-lg font-semibold text-gray-800 mb-3">A Sample Scoring:</h4>
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full bg-white rounded-lg shadow-sm">
+                                    <thead class="bg-gray-100">
+                                        <tr class="text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                                            <th class="py-3 px-4 rounded-tl-lg">Category</th>
+                                            <th class="py-3 px-4">Judge Score (out of 5)</th>
+                                            <th class="py-3 px-4 rounded-tr-lg">Weighted Score</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-gray-200">
+                                        <tr>
+                                            <td class="py-3 px-4 font-medium text-gray-800">Creativity & Novelty</td>
+                                            <td class="py-3 px-4">3</td>
+                                            <td class="py-3 px-4">3 * 0.25 = 0.75</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="py-3 px-4 font-medium text-gray-800">Technical Design & Implementation</td>
+                                            <td class="py-3 px-4">4</td>
+                                            <td class="py-3 px-4">4 * 0.5 = 2</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="py-3 px-4 font-medium text-gray-800">Impact (Social/Environmental/User Value)</td>
+                                            <td class="py-3 px-4">4</td>
+                                            <td class="py-3 px-4">4 * 0.25 = 1</td>
+                                        </tr>
+                                        <tr class="bg-gray-50 font-bold">
+                                            <td class="py-3 px-4 rounded-bl-lg">Total</td>
+                                            <td class="py-3 px-4"></td>
+                                            <td class="py-3 px-4 rounded-br-lg">3.75 / 5</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-xl md:text-2xl font-semibold text-gray-800 mb-3 border-b pb-2">Submission Format of SOP</h3>
+                        <p class="mb-4">Each team must submit a google drive link for a single document (PDF, PPT or DOC) following the structure below:</p>
+                        <div class="space-y-4">
+                            <div>
+                                <h4 class="font-semibold text-gray-800">Slide 1- Team Details</h4>
+                                <ul class="list-disc list-inside ml-4 space-y-1">
+                                    <li>Team Name</li>
+                                    <li>Team Leader Name, UID, Stream, Centre & Batch</li>
+                                    <li>Member Names, UID, Stream, Centre & Batch</li>
+                                </ul>
+                            </div>
+                             <div>
+                                <h4 class="font-semibold text-gray-800">Slide 2- Problem Statement and Idea Summary (150-250 Words)</h4>
+                                <ul class="list-disc list-inside ml-4 space-y-1">
+                                    <li>Mention the selected problem code and title</li>
+                                    <li>In 2-3 lines, explain why your team chose this problem.</li>
+                                    <li>Clearly explain your idea: what it does, how it works, and its purpose.</li>
+                                    <li>Highlight what makes it unique or innovative compared to others.</li>
+                                </ul>
+                            </div>
+                             <div>
+                                <h4 class="font-semibold text-gray-800">Slide 3- Technical Approach</h4>
+                                <ul class="list-disc list-inside ml-4 space-y-1">
+                                    <li>Describe the technology stack, tools, APIs, and datasets you plan to use.</li>
+                                    <li>Outline key modules or system architecture (attach diagrams if applicable).</li>
+                                    <li>Include a simple technical workflow or architecture diagram for clarity.</li>
+                                </ul>
+                            </div>
+                             <div>
+                                <h4 class="font-semibold text-gray-800">Slide 4 - Impact & Feasibility</h4>
+                                <ul class="list-disc list-inside ml-4 space-y-1">
+                                    <li>Explain the social, environmental, or user impact of your idea.</li>
+                                    <li>Mention its scalability and how it can be implemented in the real world.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="problem-statements" class="page">
+            <h2 class="text-3xl md:text-4xl font-bold text-center mb-6">Problem Statements</h2>
+            
+            <div class="text-center mb-10">
+                <button id="download-problems-pdf" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-full transition duration-300 transform hover:scale-105 shadow-lg">
+                    Download Problem Statements (PDF)
+                </button>
+            </div>
+            
+            <div class="space-y-12">
+                <div>
+                    <h3 class="text-2xl md:text-3xl font-bold text-gray-800 mb-2">Theme 1: Community Maps</h3>
+                    <p class="text-gray-600 mb-6 max-w-3xl">Empower people and communities through maps that connect, inform, and inspire collaboration. This theme focuses on using mapping technology to solve local problems, improve accessibility, and enhance daily life.</p>
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div class="problem-card bg-white p-6 rounded-lg shadow-md">
+                            <h4 class="text-xl font-bold text-indigo-700">MemoryMap: Personal Map of Memories <span class="text-sm font-medium bg-green-100 text-green-800 py-1 px-2 rounded-full">Code: 101</span> <span class="text-sm font-medium bg-gray-100 text-gray-800 py-1 px-2 rounded-full">Easy</span></h4>
+                            <p class="mt-2 text-gray-700">Create an app that lets users mark and save personal memories—photos, notes, or short stories—on a map at specific locations. Each pinned spot becomes a “memory marker,” allowing users to revisit their past experiences through an interactive map. Idea should focus on basic map integration, location tagging, and multimedia storage or linking. The problem can be expanded to include features like sharing memories with friends or creating themed memory trails.</p>
+                        </div>
+                        <div class="problem-card bg-white p-6 rounded-lg shadow-md">
+                            <h4 class="text-xl font-bold text-indigo-700">AccessMap: Mapping Accessibility <span class="text-sm font-medium bg-green-100 text-green-800 py-1 px-2 rounded-full">Code: 102</span> <span class="text-sm font-medium bg-gray-100 text-gray-800 py-1 px-2 rounded-full">Easy</span></h4>
+                            <p class="mt-2 text-gray-700">Design a map-based application that helps people with disabilities find accessible routes and locations. The app can highlight places with ramps, lifts, tactile paths, or safe pedestrian routes. Students can use open data or crowd-sourced inputs to build a user-friendly accessibility map that makes cities more inclusive. The concept can be extended by adding accessible route navigation or campus-based accessibility mapping.</p>
+                        </div>
+                        <div class="problem-card bg-white p-6 rounded-lg shadow-md">
+                            <h4 class="text-xl font-bold text-indigo-700">CrowdGuard: Real-Time Incident Reporting <span class="text-sm font-medium bg-yellow-100 text-yellow-800 py-1 px-2 rounded-full">Code: 103</span> <span class="text-sm font-medium bg-gray-100 text-gray-800 py-1 px-2 rounded-full">Medium</span></h4>
+                            <p class="mt-2 text-gray-700">Develop a map-based platform that allows users to report real-time incidents such as accidents, road closures, or safety hazards. Each report should appear as a marker on the map for others nearby to view. The system can include categories like traffic, safety, or civic issues, and allow users to validate reports through upvotes or comments. The project focuses on crowd-sourced data collection, live map updates, and reliability checks to improve community safety.</p>
+                        </div>
+                        <div class="problem-card bg-white p-6 rounded-lg shadow-md">
+                            <h4 class="text-xl font-bold text-indigo-700">FriendsNavigator: Group Navigation for Friends <span class="text-sm font-medium bg-yellow-100 text-yellow-800 py-1 px-2 rounded-full">Code: 104</span> <span class="text-sm font-medium bg-gray-100 text-gray-800 py-1 px-2 rounded-full">Medium</span></h4>
+                            <p class="mt-2 text-gray-700">Create a navigation app that helps groups of friends travel to the same destination together. The app can show live locations of all group members, estimated arrival times, and suggest a common meeting point. It can also alert users if someone takes a different route or is delayed. The idea focuses on real-time location sharing, route tracking, and synchronization.</p>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-2xl md:text-3xl font-bold text-gray-800 mb-2">Theme 2: Traffic Management & Smart Mobility</h3>
+                    <p class="text-gray-600 mb-6 max-w-3xl">Use geospatial intelligence to make cities move smarter. This theme focuses on optimizing traffic, improving safety, and promoting sustainable transport using real-time data and smart mapping.</p>
+                    <div class="grid md:grid-cols-2 gap-8">
+                            <div class="problem-card bg-white p-6 rounded-lg shadow-md">
+                                <h4 class="text-xl font-bold text-indigo-700">ParkFinder: Smart Parking Locator <span class="text-sm font-medium bg-green-100 text-green-800 py-1 px-2 rounded-full">Code: 201</span> <span class="text-sm font-medium bg-gray-100 text-gray-800 py-1 px-2 rounded-full">Easy</span></h4>
+                                <p class="mt-2 text-gray-700">Design an application that helps users find nearby parking spaces through an interactive map. Users can mark parking spots as “occupied” or “available.” The system can display parking zones, availability, and simple navigation to the selected spot. This problem can be expanded to include live sensor data, parking fee estimation, or predictive availability.</p>
+                            </div>
+                        <div class="problem-card bg-white p-6 rounded-lg shadow-md">
+                            <h4 class="text-xl font-bold text-indigo-700">SafeWalk: Route Safety Companion <span class="text-sm font-medium bg-yellow-100 text-yellow-800 py-1 px-2 rounded-full">Code: 202</span> <span class="text-sm font-medium bg-gray-100 text-gray-800 py-1 px-2 rounded-full">Medium</span></h4>
+                            <p class="mt-2 text-gray-700">Build an application that helps users choose the safest walking or travel routes, especially during night hours. The app can use data such as street lighting, traffic density, and user-reported incidents to rate routes for safety. It can also alert users if they enter a low-safety area. The concept can be extended with real-time alerts, location sharing with trusted contacts, or police integration.</p>
+                        </div>
+                        <div class="problem-card bg-white p-6 rounded-lg shadow-md">
+                            <h4 class="text-xl font-bold text-indigo-700">SmartSignals: Intelligent Traffic Light Management <span class="text-sm font-medium bg-yellow-100 text-yellow-800 py-1 px-2 rounded-full">Code: 203</span> <span class="text-sm font-medium bg-gray-100 text-gray-800 py-1 px-2 rounded-full">Medium</span></h4>
+                            <p class="mt-2 text-gray-700">Develop a system that uses live traffic flow, congestion levels, or vehicle density data to optimize traffic light timing dynamically. The project can simulate or visualize traffic signal changes on a map interface. This can be expanded to include AI-based traffic prediction, integration with smart city infrastructure, or emergency vehicle prioritization.</p>
+                        </div>
+                            <div class="problem-card bg-white p-6 rounded-lg shadow-md">
+                                <h4 class="text-xl font-bold text-indigo-700">GeoSense: Area Insights from Movement and Traffic Data <span class="text-sm font-medium bg-red-100 text-red-800 py-1 px-2 rounded-full">Code: 204</span> <span class="text-sm font-medium bg-gray-100 text-gray-800 py-1 px-2 rounded-full">Hard</span></h4>
+                                <p class="mt-2 text-gray-700">Analyze location-based data such as POIs, routes, traffic, and mobility patterns to generate insights about urban areas. The solution could reveal patterns like “busiest between 6–8 PM” or “quiet zones for evening walks.” Teams can build dashboards or interactive maps with heatmaps and predictive analytics.</p>
+                            </div>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-2xl md:text-3xl font-bold text-gray-800 mb-2">Theme 3: Map Technology for Environmental Impact</h3>
+                    <p class="text-gray-600 mb-6 max-w-3xl">Harness mapping and geospatial data to monitor, preserve, and improve our environment. This theme encourages solutions for sustainability, awareness, and climate action through maps and data visualization.</p>
+                    <div class="grid md:grid-cols-2 gap-8">
+                            <div class="problem-card bg-white p-6 rounded-lg shadow-md">
+                                <h4 class="text-xl font-bold text-indigo-700">AtmosMap: Intelligent Weather & Air Quality Map <span class="text-sm font-medium bg-green-100 text-green-800 py-1 px-2 rounded-full">Code: 301</span> <span class="text-sm font-medium bg-gray-100 text-gray-800 py-1 px-2 rounded-full">Easy</span></h4>
+                                <p class="mt-2 text-gray-700">Build an interactive map that shows current, past, and forecasted weather along with air quality and pollution levels. Users should be able to view temperature, rainfall, wind, and AQI data. This can be expanded to include AI-based weather predictions or personalized recommendations for safe outdoor activities.</p>
+                            </div>
+                        <div class="problem-card bg-white p-6 rounded-lg shadow-md">
+                            <h4 class="text-xl font-bold text-indigo-700">WasteTrack: Smart Waste Management Map <span class="text-sm font-medium bg-green-100 text-green-800 py-1 px-2 rounded-full">Code: 302</span> <span class="text-sm font-medium bg-gray-100 text-gray-800 py-1 px-2 rounded-full">Easy</span></h4>
+                            <p class="mt-2 text-gray-700">Build a map-based platform that tracks waste collection points, bins, and recycling centers, and allows users to report overflowing bins or illegal dumping. Data can be crowd-sourced so others can benefit. The problem can be expanded to include route optimization for waste collection, gamified recycling, or IoT sensor integration.</p>
+                        </div>
+                        <div class="problem-card bg-white p-6 rounded-lg shadow-md">
+                            <h4 class="text-xl font-bold text-indigo-700">GreenSpace: Urban Green Mapping <span class="text-sm font-medium bg-yellow-100 text-yellow-800 py-1 px-2 rounded-full">Code: 303</span> <span class="text-sm font-medium bg-gray-100 text-gray-800 py-1 px-2 rounded-full">Medium</span></h4>
+                            <p class="mt-2 text-gray-700">Design a map that visualizes green areas, parks, tree cover, and open spaces in a city. Users can explore environmental quality and identify areas needing green development. The problem can be expanded to include pollution overlays, heat maps for “urban heat islands,” or citizen-driven green initiatives.</p>
+                        </div>
+                            <div class="problem-card bg-white p-6 rounded-lg shadow-md">
+                                <h4 class="text-xl font-bold text-indigo-700">Traffic & Environmental Impact: Geo-Intelligence Dashboard <span class="text-sm font-medium bg-red-100 text-red-800 py-1 px-2 rounded-full">Code: 304</span> <span class="text-sm font-medium bg-gray-100 text-gray-800 py-1 px-2 rounded-full">Hard</span></h4>
+                                <p class="mt-2 text-gray-700">Build a platform that analyzes traffic patterns and mobility data to understand how traffic affects the environment, including air pollution, noise, and fuel consumption. Visualize correlations between congestion hotspots and environmental degradation. The project can be expanded with predictive analytics for city planning or sustainable transport optimization.</p>
+                            </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="idea-submission" class="page">
+                 <div class="max-w-4xl mx-auto bg-white p-6 md:p-8 rounded-2xl shadow-lg">
+                           <h2 class="text-2xl md:text-3xl font-bold text-center text-gray-800 mb-4">SOP Submission</h2>
+                           <p class="text-center text-gray-600 mb-8">Click the button below to access the final submission form. Make sure your submission follows all the guidelines mentioned in the Rules section.</p>
+                                <div class="text-center">
+                                     <a href="https://forms.office.com/e/MmcigxVyYx" target="_blank" class="inline-block bg-gradient-to-r from-green-500 to-teal-600 text-white font-bold py-4 px-10 rounded-full text-lg hover:from-green-600 hover:to-teal-700 transition duration-300 transform hover:scale-105 shadow-lg">Open Final Submission Form</a>
+                                </div>
+                           <div class="mt-10 border-t pt-6">
+                               <h3 class="text-xl font-semibold text-gray-800 mb-2">Submission Format Reminder:</h3>
+                               <p class="text-gray-600 mb-4">Each team must submit a link to a single document (PDF, PPT, or DOC) via the form, with the following structure:</p>
+                               <ul class="list-disc list-inside space-y-2 text-gray-700">
+                                   <li><b>Team Details:</b> Team Name, Team Leader's Name (with UID, Stream, Centre & Batch), and all other Member Names (with their UID, Stream, Centre & Batch).</li>
+                                   <li><b>Problem Statement and Idea Summary:</b> Your selected problem code and title, why you chose it, a clear explanation of your idea, and what makes it unique.</li>
+                                   <li><b>Technical Approach:</b> Your planned tech stack, system architecture/workflow diagrams, and key modules.</li>
+                                   <li><b>Impact & Feasibility:</b> The potential social/environmental impact and real-world scalability of your project.</li>
+                               </ul>
+                           </div>
+                 </div>
+        </section>
+
+    </main>
+
+    <div id="notification-modal" class="fixed top-5 right-5 bg-green-500 text-white py-3 px-6 rounded-lg shadow-lg opacity-0 transform translate-y-2 pointer-events-none">
+        <p id="notification-message"></p>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot, collection, query, where, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            // Your Firebase config remains unchanged
+            apiKey: "AIzaSyAy13jaKMhUBNuf7BsuH9fGWKKMbObQ4sI",
+            authDomain: "katathon-website.firebaseapp.com",
+            projectId: "katathon-website",
+            storageBucket: "katathon-website.firebasestorage.app",
+            messagingSenderId: "1079834464331",
+            appId: "1:1079834464331:web:ddcc16fc1d29a07d02bdce",
+            measurementId: "G-SSN9PSYF0Q"
+        };
+        
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let currentUserData = null;
+        let userListener = null;
+        let registrationCountListener = null;
+        let allStudents = [];
+
+        const pages = document.querySelectorAll('.page');
+        const loggedOutNav = document.getElementById('logged-out-nav');
+        const loggedInNav = document.getElementById('logged-in-nav');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const homeCtaButton = document.getElementById('home-cta-button'); 
+
+        // --- UTILITY FUNCTIONS ---
+        function showPage(pageId) {
+            if (!auth.currentUser && (pageId === 'dashboard' || pageId === 'idea-submission')) {
+                 if(pageId === 'idea-submission') showNotification("Please log in to submit your SOP.", true);
+                history.pushState(null, '', '#student-login');
+                pageId = 'student-login';
+            }
+            else if (auth.currentUser && (pageId === 'student-login' || pageId === 'registration')) {
+                history.pushState(null, '', '#dashboard');
+                pageId = 'dashboard';
+            }
+
+            pages.forEach(page => page.classList.remove('active'));
+            const activePage = document.getElementById(pageId);
+            if (activePage) activePage.classList.add('active');
+
+             document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${pageId}`) {
+                    if (pageId === 'student-login' || pageId === 'registration') {
+                         const loginRegisterButton = document.querySelector('a[href="#student-login"]');
+                         if(loginRegisterButton) loginRegisterButton.classList.add('active');
+                    } else {
+                        link.classList.add('active');
+                    }
+                }
+            });
+
+             document.querySelectorAll('header .nav-link').forEach(link => {
+                 link.classList.remove('active');
+                 if (link.getAttribute('href') === `#${pageId}`) {
+                     if (pageId === 'student-login' || pageId === 'registration') {
+                          const loginRegisterButton = document.querySelector('header a[href="#student-login"]');
+                          if(loginRegisterButton) loginRegisterButton.classList.add('active');
+                     } else {
+                         link.classList.add('active');
+                     }
+                 }
+             });
+
+            document.getElementById('mobile-menu').classList.add('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        function showNotification(message, isError = false) {
+            const modal = document.getElementById('notification-modal');
+            const messageElement = document.getElementById('notification-message');
+            messageElement.textContent = message;
+            modal.className = `fixed top-5 right-5 text-white py-3 px-6 rounded-lg shadow-lg opacity-0 transform translate-y-2 ${isError ? 'bg-red-500' : 'bg-green-500'}`;
+            
+            setTimeout(() => {
+                modal.classList.remove('opacity-0', 'translate-y-2');
+                modal.classList.add('opacity-100', 'translate-y-0');
+            }, 10);
+
+            setTimeout(() => {
+                modal.classList.remove('opacity-100', 'translate-y-0');
+                modal.classList.add('opacity-0', 'translate-y-2');
+            }, 3000);
+        }
+
+        // --- AUTHENTICATION & DATA LISTENERS ---
+        onAuthStateChanged(auth, (user) => {
+            if (userListener) userListener();
+
+            if (user) {
+                if (user.email === 'admin@gmail.com') {
+                    currentUserData = { 
+                        uid: user.uid,
+                        katalystUid: 'N/A',
+                        fullName: 'Admin', 
+                        email: 'admin@gmail.com',
+                        role: 'admin' 
+                    };
+                    updateUIAfterLogin();
+                    const currentPageId = window.location.hash.substring(1) || 'home';
+                    if (['student-login', 'registration'].includes(currentPageId)) {
+                        history.pushState(null, '', '#dashboard');
+                        showPage('dashboard');
+                    }
+                } else {
+                    userListener = onSnapshot(doc(db, "users", user.uid), (userDoc) => {
+                        if (userDoc.exists()) {
+                            const wasNullBefore = !currentUserData;
+                            currentUserData = {
+                                fbUid: user.uid,
+                                ...userDoc.data()
+                            };
+                            updateUIAfterLogin();
+                            
+                            const currentPageId = window.location.hash.substring(1) || 'home';
+                             if (wasNullBefore && ['student-login', 'registration'].includes(currentPageId)) {
+                                history.pushState(null, '', '#dashboard');
+                                showPage('dashboard');
+                             }
+                        } else {
+                            console.error("User document not found for UID:", user.uid);
+                            showNotification("Error: User data not found. Logging out.", true);
+                            signOut(auth);
+                        }
+                    }, (error) => {
+                        console.error("Error listening to user document:", error);
+                        showNotification("Error fetching user data.", true);
+                    });
+                }
+            } else {
+                currentUserData = null;
+                updateUIAfterLogout();
+                 const currentPageId = window.location.hash.substring(1) || 'home';
+                 if (['dashboard', 'idea-submission'].includes(currentPageId)) {
+                      history.pushState(null, '', '#home');
+                      showPage('home');
+                 }
+            }
+        });
+        
+        async function handleStudentLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('studentLoginEmail').value.trim();
+            const password = document.getElementById('studentLoginPassword').value;
+
+            if (!email || !password) {
+                 showNotification("Please enter both email and password.", true);
+                 return;
+            }
+
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+                showNotification("Login successful!");
+            } catch (error) {
+                 console.error("Login Error:", error);
+                if (email === 'admin@gmail.com' && password === '12345678' && (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password')) {
+                    try {
+                        await createUserWithEmailAndPassword(auth, email, password);
+                        showNotification("Admin account created & logged in. Welcome!");
+                    } catch (createError) {
+                        if (createError.code === 'auth/email-already-in-use' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+                             signInWithEmailAndPassword(auth, email, password)
+                                .then(() => {
+                                     showNotification("Admin login successful!");
+                                 })
+                                .catch(signInError => {
+                                      if (signInError.code === 'auth/wrong-password' || signInError.code === 'auth/invalid-credential') {
+                                           showNotification("Incorrect password for admin.", true);
+                                      } else {
+                                           showNotification(`Admin login failed: ${signInError.message}`, true);
+                                      }
+                                 });
+                        } else {
+                            showNotification(`Admin setup failed: ${createError.message}`, true);
+                        }
+                    }
+                } else {
+                     if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-email') {
+                           showNotification("User not found. Please check the email address or register.", true);
+                     } else if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+                           showNotification("The password is wrong. Please try again.", true);
+                     } else {
+                           showNotification(`Login failed: ${error.message}`, true);
+                     }
+                }
+            }
+        }
+        
+        // --- UI UPDATES ---
+        function updateUIAfterLogin() {
+            loggedOutNav.classList.add('hidden');
+            loggedInNav.classList.remove('hidden');
+            if (homeCtaButton) {
+                homeCtaButton.textContent = 'Submit Your SOP!';
+                homeCtaButton.href = '#idea-submission';
+                homeCtaButton.classList.remove('nav-link'); 
+            }
+            if (currentUserData) {
+                document.getElementById('welcome-message').textContent = `Welcome, ${currentUserData.fullName}!`;
+                
+                if (currentUserData.role === 'admin') {
+                    document.getElementById('student-dashboard-view').classList.add('hidden');
+                    document.getElementById('admin-dashboard-view').classList.remove('hidden');
+                    displayAllStudents();
+                } else {
+                    renderStudentDashboard();
+                    document.getElementById('student-dashboard-view').classList.remove('hidden');
+                    document.getElementById('admin-dashboard-view').classList.add('hidden');
+                }
+            }
+            updateMobileMenu();
+        }
+
+        function updateUIAfterLogout() {
+            loggedInNav.classList.add('hidden');
+            loggedOutNav.classList.remove('hidden');
+            if (homeCtaButton) {
+                homeCtaButton.textContent = 'View Problem Statements';
+                homeCtaButton.href = '#problem-statements';
+                homeCtaButton.classList.add('nav-link');
+            }
+            document.getElementById('student-details-content').innerHTML = '<p>Loading your details...</p>';
+            document.getElementById('student-dashboard-view').classList.add('hidden');
+            document.getElementById('admin-dashboard-view').classList.add('hidden');
+            document.getElementById('welcome-message').textContent = 'Welcome!';
+            
+            updateMobileMenu();
+        }
+        
+        function updateMobileMenu() {
+            const loggedIn = !!auth.currentUser;
+            let links = '';
+            if (loggedIn) {
+                links = `<a href="#home" class="nav-link block text-gray-300 hover:text-white rounded-md px-3 py-2">Home</a>
+                         <a href="#dashboard" class="nav-link block text-gray-300 hover:text-white rounded-md px-3 py-2">Dashboard</a>
+                         <a href="#rules" class="nav-link block text-gray-300 hover:text-white rounded-md px-3 py-2">Rules</a>
+                         <a href="#problem-statements" class="nav-link block text-gray-300 hover:text-white rounded-md px-3 py-2">Problem Statements</a>
+                         <a href="#idea-submission" class="nav-link block text-gray-300 hover:text-white rounded-md px-3 py-2">Submit SOP</a>
+                         <button id="mobile-logout-button" class="w-full text-left nav-link block text-gray-300 hover:text-white rounded-md px-3 py-2">Logout</button>`;
+            } else {
+                links = `<a href="#home" class="nav-link block text-gray-300 hover:text-white rounded-md px-3 py-2">Home</a>
+                         <a href="#rules" class="nav-link block text-gray-300 hover:text-white rounded-md px-3 py-2">Rules</a>
+                         <a href="#problem-statements" class="nav-link block text-gray-300 hover:text-white rounded-md px-3 py-2">Problem Statements</a>
+                         <a href="#student-login" class="nav-link block text-gray-300 hover:text-white rounded-md px-3 py-2">Student Login</a>`;
+            }
+            mobileMenu.innerHTML = links;
+            attachNavListeners();
+        }
+
+        // --- DASHBOARD & STUDENT DETAIL LOGIC ---
+        function renderStudentDashboard() {
+            if (!currentUserData || !currentUserData.fullName) {
+                 document.getElementById('student-details-content').innerHTML = '<p>Could not load details.</p>';
+                return;
+            }
+            const container = document.getElementById('student-details-content');
+            container.innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 text-sm md:text-base">
+                    <div><strong class="text-gray-500">Full Name:</strong> <span class="text-gray-800">${currentUserData.fullName || 'N/A'}</span></div>
+                    <div><strong class="text-gray-500">Katalyst UID:</strong> <span class="text-gray-800">${currentUserData.uid || 'N/A'}</span></div>
+                    <div><strong class="text-gray-500">Email:</strong> <span class="text-gray-800">${currentUserData.email || 'N/A'}</span></div>
+                    <div><strong class="text-gray-500">Contact:</strong> <span class="text-gray-800">${currentUserData.contact || 'N/A'}</span></div>
+                    <div><strong class="text-gray-500">College:</strong> <span class="text-gray-800">${currentUserData.college || 'N/A'}</span></div>
+                    <div><strong class="text-gray-500">Stream:</strong> <span class="text-gray-800">${currentUserData.stream || 'N/A'}</span></div>
+                    <div><strong class="text-gray-500">Batch:</strong> <span class="text-gray-800">${currentUserData.batch || 'N/A'}</span></div>
+                    <div><strong class="text-gray-500">CGPA:</strong> <span class="text-gray-800">${currentUserData.cgpa || 'N/A'}</span></div>
+                </div>
+            `;
+        }
+
+        // --- ADMIN SPECIFIC LOGIC ---
+        function renderStudentTable(studentsToDisplay) {
+            const studentListTable = document.getElementById('student-list-table');
+            if (!studentListTable) return;
+
+            let tableRows = '';
+            if (studentsToDisplay.length === 0) {
+                 tableRows = '<tr><td colspan="10" class="text-center py-4">No matching students found.</td></tr>';
+            } else {
+                studentsToDisplay.forEach(student => {
+                    tableRows += `
+                         <tr id="student-row-${student.fbUid}">
+                             <td class="px-3 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${student.fullName || 'N/A'}</td>
+                             <td class="px-3 py-4 whitespace-nowrap text-sm text-gray-500">${student.uid || 'N/A'}</td>
+                             <td class="px-3 py-4 whitespace-nowrap text-sm text-gray-500">${student.email || 'N/A'}</td>
+                             <td class="px-3 py-4 whitespace-nowrap text-sm text-gray-500">${student.contact || 'N/A'}</td>
+                             <td class="px-3 py-4 whitespace-nowrap text-sm text-gray-500">${student.college || 'N/A'}</td>
+                             <td class="px-3 py-4 whitespace-nowrap text-sm text-gray-500">${student.stream || 'N/A'}</td>
+                             <td class="px-3 py-4 whitespace-nowrap text-sm text-gray-500">${student.centre || 'N/A'}</td>
+                             <td class="px-3 py-4 whitespace-nowrap text-sm text-gray-500">${student.batch || 'N/A'}</td>
+                             <td class="px-3 py-4 whitespace-nowrap text-sm text-gray-500">${student.cgpa || 'N/A'}</td>
+                             <td class="px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                 <button data-id="${student.fbUid}" class="delete-student-btn bg-red-500 hover:bg-red-600 text-white font-bold py-1 px-3 rounded-full text-xs">
+                                     Delete
+                                 </button>
+                             </td>
+                         </tr>
+                     `;
+                });
+            }
+            studentListTable.innerHTML = tableRows;
+        }
+
+        async function displayAllStudents() {
+            const studentListTable = document.getElementById('student-list-table');
+            studentListTable.innerHTML = '<tr><td colspan="10" class="text-center py-4">Loading student data...</td></tr>';
+            
+            try {
+                const usersCollection = collection(db, "users");
+                const q = query(usersCollection, where("role", "==", "student"));
+                const querySnapshot = await getDocs(q);
+                
+                allStudents = querySnapshot.docs.map(doc => ({
+                    fbUid: doc.id,
+                    ...doc.data()
+                }));
+                
+                renderStudentTable(allStudents);
+
+            } catch (error) {
+                console.error("Error fetching student list: ", error);
+                showNotification("Could not fetch student list.", true);
+                studentListTable.innerHTML = '<tr><td colspan="10" class="text-center py-4 text-red-500">Error loading student data.</td></tr>';
+            }
+        }
+        
+       async function handleDeleteStudent(studentFbUid) {
+            if (!studentFbUid) return;
+
+            try {
+                await deleteDoc(doc(db, "users", studentFbUid));
+                showNotification("Student record deleted successfully.");
+                allStudents = allStudents.filter(student => student.fbUid !== studentFbUid);
+                
+                const searchTerm = document.getElementById('admin-search-bar').value;
+                if (searchTerm) {
+                     const filtered = allStudents.filter(student =>
+                        student.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                        student.uid.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                        student.email.toLowerCase().includes(searchTerm.toLowerCase())
+                    );
+                    renderStudentTable(filtered);
+                } else {
+                    renderStudentTable(allStudents);
+                }
+
+                listenForRegistrationCount();
+            } catch (error) {
+                console.error("Error deleting student:", error);
+                 if (error.code === 'permission-denied') {
+                      showNotification("Permission denied. Ensure you have admin rights and correct Firestore rules.", true);
+                 } else {
+                      showNotification(`Failed to delete student: ${error.message}`, true);
+                 }
+                 displayAllStudents();
+            }
+        }
+
+        function listenForRegistrationCount() {
+            if (registrationCountListener) {
+                registrationCountListener();
+                registrationCountListener = null;
+            }
+            const usersCollection = collection(db, "users");
+             const q = query(usersCollection, where("role", "==", "student"));
+
+            registrationCountListener = onSnapshot(q, (snapshot) => {
+                const count = snapshot.size;
+                const adminCountElement = document.getElementById('registration-count');
+                const homeCountElement = document.getElementById('home-registration-count');
+                if (adminCountElement) adminCountElement.textContent = count;
+                if (homeCountElement) homeCountElement.textContent = count;
+            }, (error) => {
+                console.error("Error fetching registration count: ", error);
+                 const adminCountElement = document.getElementById('registration-count');
+                 const homeCountElement = document.getElementById('home-registration-count');
+                 if (adminCountElement) adminCountElement.textContent = 'Error';
+                 if (homeCountElement) homeCountElement.textContent = 'Error';
+            });
+        }
+        
+         // --- PDF Generation ---
+        function generateProblemsPDF() {
+            const { jsPDF } = window.jspdf;
+            const problemsSection = document.getElementById('problem-statements');
+            if (!problemsSection) return;
+            
+            const downloadButton = document.getElementById('download-problems-pdf');
+            if (downloadButton) downloadButton.style.display = 'none';
+            showNotification("Generating PDF... Please wait.");
+
+            html2canvas(problemsSection, {
+                scale: 2, useCORS: true, windowWidth: problemsSection.scrollWidth, windowHeight: problemsSection.scrollHeight
+            }).then(canvas => {
+                const imgData = canvas.toDataURL('image/png');
+                const pdf = new jsPDF({
+                     orientation: 'p', unit: 'mm', format: 'a4', putOnlyUsedFonts: true, floatPrecision: 16
+                });
+                
+                const imgProps= pdf.getImageProperties(imgData);
+                const pdfWidth = pdf.internal.pageSize.getWidth();
+                const margin = 10;
+                const usableWidth = pdfWidth - 2 * margin;
+                const imgWidth = imgProps.width;
+                const imgHeight = imgProps.height;
+                const aspectRatio = imgWidth / imgHeight;
+                const scaledWidth = usableWidth;
+                const scaledHeight = scaledWidth / aspectRatio;
+                
+                let heightLeft = scaledHeight;
+                let position = margin;
+                pdf.addImage(imgData, 'PNG', margin, position, scaledWidth, scaledHeight);
+                heightLeft -= (pdf.internal.pageSize.getHeight() - 2 * margin);
+
+                while (heightLeft > 0) {
+                    pdf.addPage();
+                    position = -heightLeft + margin;
+                    pdf.addImage(imgData, 'PNG', margin, position, scaledWidth, scaledHeight);
+                    heightLeft -= (pdf.internal.pageSize.getHeight() - 2 * margin);
+                }
+                
+                pdf.save('Katathon-5.0-Problem-Statements.pdf');
+                
+            }).catch(e => {
+                showNotification("Failed to generate PDF.", true);
+                console.error("PDF Generation Error:", e);
+            }).finally(() => {
+                if (downloadButton) downloadButton.style.display = 'inline-block';
+            });
+        }
+
+        // --- INITIALIZATION ---
+        function initializeEventListeners() {
+            document.getElementById('student-login-form')?.addEventListener('submit', handleStudentLogin);
+            document.getElementById('logout-button')?.addEventListener('click', () => signOut(auth));
+            document.getElementById('mobile-menu-button')?.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+            document.getElementById('download-problems-pdf')?.addEventListener('click', generateProblemsPDF);
+            
+            const searchBar = document.getElementById('admin-search-bar');
+            if (searchBar) {
+                searchBar.addEventListener('input', (e) => {
+                    const searchTerm = e.target.value.toLowerCase().trim();
+                    const filteredStudents = allStudents.filter(student => 
+                        (student.fullName && student.fullName.toLowerCase().includes(searchTerm)) ||
+                        (student.uid && student.uid.toLowerCase().includes(searchTerm)) ||
+                        (student.email && student.email.toLowerCase().includes(searchTerm))
+                    );
+                    renderStudentTable(filteredStudents);
+                });
+            }
+
+            document.getElementById('student-list-table')?.addEventListener('click', (e) => {
+                if (e.target.classList.contains('delete-student-btn')) {
+                    const studentFbUid = e.target.dataset.id;
+                    if (window.confirm("Are you sure you want to delete this student record? This action cannot be undone.")) {
+                         handleDeleteStudent(studentFbUid);
+                    }
+                }
+            });
+
+            attachNavListeners();
+        }
+        
+        function attachNavListeners() {
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.removeEventListener('click', handleNavLinkClick);
+                link.addEventListener('click', handleNavLinkClick);
+            });
+            const mobileLogoutButton = document.getElementById('mobile-logout-button');
+            if (mobileLogoutButton) {
+                mobileLogoutButton.removeEventListener('click', handleMobileLogout);
+                mobileLogoutButton.addEventListener('click', handleMobileLogout);
+            }
+        }
+
+       function handleNavLinkClick(e) {
+           const link = e.currentTarget;
+           if (link.target === '_blank') return;
+           e.preventDefault();
+           const pageId = link.getAttribute('href').substring(1);
+           if (pageId) {
+                history.pushState(null, '', `#${pageId}`);
+                showPage(pageId);
+           }
+       }
+        function handleMobileLogout() {
+             signOut(auth);
+        }
+
+        window.addEventListener('popstate', () => {
+            const pageId = window.location.hash ? window.location.hash.substring(1) : 'home';
+            showPage(pageId);
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const countdownDate = new Date("November 29, 2025 08:00:00").getTime();
+            const countdownInterval = setInterval(() => {
+                const now = new Date().getTime();
+                const distance = countdownDate - now;
+                const elements = {
+                    days: document.getElementById('days'),
+                    hours: document.getElementById('hours'),
+                    minutes: document.getElementById('minutes'),
+                    seconds: document.getElementById('seconds')
+                };
+
+                if (Object.values(elements).every(el => el)) {
+                    if (distance > 0) {
+                        elements.days.innerText = String(Math.floor(distance / (1000 * 60 * 60 * 24))).padStart(2, '0');
+                        elements.hours.innerText = String(Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).padStart(2, '0');
+                        elements.minutes.innerText = String(Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
+                        elements.seconds.innerText = String(Math.floor((distance % (1000 * 60)) / 1000)).padStart(2, '0');
+                    } else {
+                        Object.values(elements).forEach(el => el.innerText = '00');
+                        clearInterval(countdownInterval);
+                    }
+                } else {
+                    clearInterval(countdownInterval);
+                }
+            }, 1000);
+
+            listenForRegistrationCount();
+            initializeEventListeners();
+
+            const initialPageId = window.location.hash ? window.location.hash.substring(1) : 'home';
+            showPage(initialPageId);
+
+            const timelineItems = document.querySelectorAll('.timeline-item');
+            if ("IntersectionObserver" in window) {
+                 const observer = new IntersectionObserver((entries) => {
+                     entries.forEach(entry => {
+                         if (entry.isIntersecting) {
+                             entry.target.classList.add('is-visible');
+                             observer.unobserve(entry.target);
+                         }
+                     });
+                 }, { threshold: 0.1 });
+                 timelineItems.forEach(item => observer.observe(item));
+             } else {
+                  timelineItems.forEach(item => {
+                       item.classList.add('is-visible');
+                       item.style.transform = 'translateX(0)';
+                       item.style.opacity = '1';
+                  });
+             }
+        });
+    </script>
+</body>
+</html>
